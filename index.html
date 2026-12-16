@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Custos e Lucro - Veículos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    input {
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--primary); }
+
+    .summary-box {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #334155;
+      font-size: 0.92rem;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+
+    .totals {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border);
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .profit-positive { color: var(--success); }
+    .profit-negative { color: var(--danger); }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-success:hover { opacity: 0.9; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--input); }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .history-section { margin-top: 24px; }
+    .table-wrapper { overflow-x: auto; margin-top: 12px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { background: #0f172a; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--success);
+      color: #052e16;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Calculadora de Custos e Lucro</h1>
+  <p class="subtitle">Preencha os gastos do veículo. O que ficar vazio ou 0 é ignorado no resumo individual e alinhado para o Excel.</p>
+
+  <div class="grid">
+    <!-- Formulário -->
+    <div class="card">
+      <h2>1. Dados do Veículo</h2>
+      <div class="form-grid">
+        <div class="field full-width">
+          <label for="carro">Carro / Placa</label>
+          <input type="text" id="carro" placeholder="Ex: Kwid QPL8D01" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="precoPago">Preço Pago (R$)</label>
+          <input type="number" id="precoPago" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="valorMercado">Valor de Venda / Mercado (R$)</label>
+          <input type="number" id="valorMercado" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="autoAvaliar">Auto Avaliar (R$)</label>
+          <input type="number" id="autoAvaliar" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="maoDeObra">Mão de Obra (R$)</label>
+          <input type="number" id="maoDeObra" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="martelinho">Martelinho (R$)</label>
+          <input type="number" id="martelinho" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="pecas">Peças (R$)</label>
+          <input type="number" id="pecas" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="plataforma">Plataforma (R$)</label>
+          <input type="number" id="plataforma" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="retifica">Retífica (R$)</label>
+          <input type="number" id="retifica" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="transporte">Transporte (R$)</label>
+          <input type="number" id="transporte" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="transferencia">Transferência (R$)</label>
+          <input type="number" id="transferencia" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field full-width">
+          <label for="vendedor">Vendedor / Comissão (R$)</label>
+          <input type="number" id="vendedor" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumo e Ações -->
+    <div class="card">
+      <h2>2. Resumo (Itens Zerados Ocultos)</h2>
+      <div class="summary-box">
+        <div id="listaGastos">
+          <p style="color: var(--muted); font-size: 0.88rem;">Nenhum valor preenchido ainda.</p>
+        </div>
+
+        <div class="totals">
+          <div class="total-line">
+            <span>Total Gasto:</span>
+            <span id="totalGastoDisplay">R$ 0,00</span>
+          </div>
+          <div class="total-line">
+            <span>Valor de Venda:</span>
+            <span id="valorVendaDisplay">R$ 0,00</span>
+          </div>
+          <div class="total-line">
+            <span>Lucro Presumido:</span>
+            <span id="lucroDisplay" class="profit-positive">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-primary" onclick="copiarLinhaExcel()">📋 Copiar Linha para o Excel (Ctrl+V)</button>
+        <button class="btn-outline" onclick="copiarFichaLimpa()">📝 Copiar Ficha Limpa (Sem Zeros)</button>
+        <button class="btn-success" onclick="salvarNoHistorico()">💾 Salvar Carro na Lista Abaixo</button>
+        <button class="btn-outline" onclick="limparFormulario()">🧹 Limpar Campos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Histórico Salvo -->
+  <div class="card history-section">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2>3. Carros Salvos no Navegador (<span id="contadorCarros">0</span>)</h2>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-success" onclick="baixarCSV()">📥 Baixar Planilha Completa (.CSV)</button>
+        <button class="btn-outline" onclick="copiarCabecalhoExcel()">📑 Copiar Cabeçalho Excel</button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Carro</th>
+            <th>Preço Pago</th>
+            <th>Total Gasto</th>
+            <th>Venda</th>
+            <th>Lucro</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaHistorico"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Copiado!</div>
+
+<script>
+  const categoriasCusto = [
+    { id: 'precoPago', nome: 'Preço Pago' },
+    { id: 'autoAvaliar', nome: 'Auto Avaliar' },
+    { id: 'maoDeObra', nome: 'Mão de Obra' },
+    { id: 'martelinho', nome: 'Martelinho' },
+    { id: 'pecas', nome: 'Peças' },
+    { id: 'plataforma', nome: 'Plataforma' },
+    { id: 'retifica', nome: 'Retífica' },
+    { id: 'transporte', nome: 'Transporte' },
+    { id: 'transferencia', nome: 'Transferência' },
+    { id: 'vendedor', nome: 'Vendedor' }
+  ];
+
+  function formatarMoeda(valor) {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function formatarNumeroExcel(valor) {
+    return valor.toFixed(2).replace('.', ',');
+  }
+
+  function lerDadosAtuais() {
+    const carro = document.getElementById('carro').value.trim() || 'Sem Nome';
+    const valorMercado = parseFloat(document.getElementById('valorMercado').value) || 0;
+    const custos = {};
+    let totalGasto = 0;
+
+    categoriasCusto.forEach(cat => {
+      const val = parseFloat(document.getElementById(cat.id).value) || 0;
+      custos[cat.id] = val;
+      totalGasto += val;
+    });
+
+    const lucro = valorMercado - totalGasto;
+
+    return { carro, custos, totalGasto, valorMercado, lucro };
+  }
+
+  function atualizarResumo() {
+    const dados = lerDadosAtuais();
+    const lista = document.getElementById('listaGastos');
+    lista.innerHTML = '';
+
+    let temItem = false;
+    categoriasCusto.forEach(cat => {
+      const valor = dados.custos[cat.id];
+      if (valor > 0) {
+        temItem = true;
+        const row = document.createElement('div');
+        row.className = 'summary-row';
+        row.innerHTML = `<span>${cat.nome}</span><span>${formatarMoeda(valor)}</span>`;
+        lista.appendChild(row);
+      }
+    });
+
+    if (!temItem) {
+      lista.innerHTML = '<p style="color: var(--muted); font-size: 0.88rem;">Nenhum gasto preenchido ainda.</p>';
+    }
+
+    document.getElementById('totalGastoDisplay').textContent = formatarMoeda(dados.totalGasto);
+    document.getElementById('valorVendaDisplay').textContent = formatarMoeda(dados.valorMercado);
+
+    const lucroEl = document.getElementById('lucroDisplay');
+    lucroEl.textContent = formatarMoeda(dados.lucro);
+    lucroEl.className = dados.lucro >= 0 ? 'profit-positive' : 'profit-negative';
+  }
+
+  function mostrarToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // Copia em formato de linha separada por TAB (\t) para colar direto nas colunas do Excel
+  function copiarLinhaExcel() {
+    const d = lerDadosAtuais();
+    const colunas = [
+      d.carro,
+      ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos[cat.id])),
+      formatarNumeroExcel(d.totalGasto),
+      formatarNumeroExcel(d.valorMercado),
+      formatarNumeroExcel(d.lucro)
+    ];
+
+    navigator.clipboard.writeText(colunas.join('\t')).then(() => {
+      mostrarToast('Linha copiada! Cole no Excel com Ctrl+V.');
+    });
+  }
+
+  // Copia os nomes das colunas para você montar o cabeçalho na Linha 1 do Excel
+  function copiarCabecalhoExcel() {
+    const cabecalho = [
+      'Carro',
+      ...categoriasCusto.map(cat => cat.nome),
+      'Total Gasto',
+      'Valor de Mercado',
+      'Lucro Presumido'
+    ];
+
+    navigator.clipboard.writeText(cabecalho.join('\t')).then(() => {
+      mostrarToast('Cabeçalho copiado! Cole na linha 1 do Excel.');
+    });
+  }
+
+  // Copia um resumo em texto omitindo o que for R$ 0,00
+  function copiarFichaLimpa() {
+    const d = lerDadosAtuais();
+    let texto = `*${d.carro.toUpperCase()}*\n`;
+
+    categoriasCusto.forEach(cat => {
+      if (d.custos[cat.id] > 0) {
+        texto += `${cat.nome}: ${formatarMoeda(d.custos[cat.id])}\n`;
+      }
+    });
+
+    texto += `------------------\n`;
+    texto += `Total Gasto: ${formatarMoeda(d.totalGasto)}\n`;
+    texto += `Valor de Venda: ${formatarMoeda(d.valorMercado)}\n`;
+    texto += `Lucro Presumido: ${formatarMoeda(d.lucro)}`;
+
+    navigator.clipboard.writeText(texto).then(() => {
+      mostrarToast('Ficha limpa copiada (sem itens zerados)!');
+    });
+  }
+
+  function salvarNoHistorico() {
+    const d = lerDadosAtuais();
+    const historico = JSON.parse(localStorage.getItem('carros_historico') || '[]');
+    historico.push(d);
+    localStorage.setItem('carros_historico', JSON.stringify(historico));
+    renderizarHistorico();
+    mostrarToast('Carro salvo na lista!');
+  }
+
+  function removerDoHistorico(index) {
+    const historico = JSON.parse(localStorage.getItem('carros_historico') || '[]');
+    historico.splice(index, 1);
+    localStorage.setItem('carros_historico', JSON.stringify(historico));
+    renderizarHistorico();
+  }
+
+  function renderizarHistorico() {
+    const historico = JSON.parse(localStorage.getItem('carros_historico') || '[]');
+    const tbody = document.getElementById('tabelaHistorico');
+    document.getElementById('contadorCarros').textContent = historico.length;
+    tbody.innerHTML = '';
+
+    historico.forEach((item, index) => {
+      const tr = document.createElement('tr');
+      const classeLucro = item.lucro >= 0 ? 'profit-positive' : 'profit-negative';
+      tr.innerHTML = `
+        <td><strong>${item.carro}</strong></td>
+        <td>${formatarMoeda(item.custos.precoPago)}</td>
+        <td>${formatarMoeda(item.totalGasto)}</td>
+        <td>${formatarMoeda(item.valorMercado)}</td>
+        <td class="${classeLucro}"><strong>${formatarMoeda(item.lucro)}</strong></td>
+        <td><button class="btn-danger" onclick="removerDoHistorico(${index})">Excluir</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function baixarCSV() {
+    const historico = JSON.parse(localStorage.getItem('carros_historico') || '[]');
+    if (historico.length === 0) {
+      mostrarToast('Salve pelo menos um carro antes de baixar.');
+      return;
+    }
+
+    const cabecalho = [
+      'Carro',
+      ...categoriasCusto.map(cat => cat.nome),
+      'Total Gasto',
+      'Valor de Mercado',
+      'Lucro Presumido'
+    ].join(';');
+
+    const linhas = historico.map(d => {
+      return [
+        `"${d.carro}"`,
+        ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos[cat.id])),
+        formatarNumeroExcel(d.totalGasto),
+        formatarNumeroExcel(d.valorMercado),
+        formatarNumeroExcel(d.lucro)
+      ].join(';');
+    });
+
+    // BOM (\uFEFF) garante que o Excel abra os acentos e R$ perfeitamente
+    const csvContent = '\uFEFF' + [cabecalho, ...linhas].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'controle_carros.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function limparFormulario() {
+    document.getElementById('carro').value = '';
+    document.getElementById('valorMercado').value = '';
+    categoriasCusto.forEach(cat => {
+      document.getElementById(cat.id).value = '';
+    });
+    atualizarResumo();
+  }
+
+  // Carrega a lista salva ao abrir a página
+  renderizarHistorico();
+</script>
+
+</body>
+</html>
