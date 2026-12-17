@@ -24,25 +24,31 @@
       background-color: var(--bg);
       color: var(--text);
       padding: 20px;
+      padding-bottom: 90px;
       line-height: 1.5;
     }
 
     .container {
-      max-width: 1000px;
+      max-width: 1050px;
       margin: 0 auto;
     }
 
-    h1 { font-size: 1.5rem; margin-bottom: 6px; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 20px;
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
-    @media (max-width: 768px) {
-      .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .card {
@@ -52,116 +58,52 @@
       padding: 20px;
     }
 
-    .card h2 {
-      font-size: 1.1rem;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    .card h2 { font-size: 1.1rem; }
 
-    .full-width { grid-column: 1 / -1; }
+    .table-wrapper { overflow-x: auto; }
 
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-
-    input {
-      background: var(--input);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    input:focus { border-color: var(--primary); }
-
-    .excel-line-box {
-      background: #0f172a;
-      border: 1px solid var(--primary);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .excel-line-box label {
-      color: var(--text);
+    table {
+      width: 100%;
+      border-collapse: collapse;
       font-size: 0.88rem;
+      white-space: nowrap;
     }
 
-    .excel-line-box input {
-      width: 80px;
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { background: #0f172a; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    .empty-state {
       text-align: center;
-      font-weight: bold;
-    }
-
-    .summary-box {
-      background: #0f172a;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 5px 0;
-      border-bottom: 1px dashed #334155;
-      font-size: 0.9rem;
-    }
-
-    .summary-row:last-child { border-bottom: none; }
-
-    .totals {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 2px solid var(--border);
-    }
-
-    .total-line {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 1.05rem;
-      margin-bottom: 6px;
-    }
-
-    .formula-preview {
-      font-size: 0.78rem;
+      padding: 40px 20px;
       color: var(--muted);
-      margin-top: 8px;
-      font-family: monospace;
-      background: #1e293b;
-      padding: 6px 10px;
-      border-radius: 6px;
     }
 
-    .profit-positive { color: var(--success); }
-    .profit-negative { color: var(--danger); }
+    .empty-state p { margin-bottom: 14px; }
 
-    .btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .profit-positive { color: var(--success); font-weight: 700; }
+    .profit-negative { color: var(--danger); font-weight: 700; }
 
     button {
-      padding: 12px 16px;
+      padding: 10px 14px;
       border: none;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       cursor: pointer;
       transition: 0.2s;
     }
@@ -179,60 +121,224 @@
     }
     .btn-outline:hover { background: var(--input); }
 
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
     .btn-danger {
       background: transparent;
       border: 1px solid var(--danger);
       color: var(--danger);
-      padding: 6px 10px;
-      font-size: 0.8rem;
     }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.15); }
 
-    .history-section { margin-top: 24px; }
-    .table-wrapper { overflow-x: auto; margin-top: 12px; }
+    /* Botão Flutuante de + */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-size: 2rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.45);
+      z-index: 90;
+    }
+    .fab:hover { background: var(--primary-hover); transform: scale(1.05); }
 
-    table {
+    /* Modal do Formulário */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      white-space: nowrap;
+      max-width: 920px;
+      padding: 22px;
+      margin: 20px 0;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
 
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
 
-    th { background: #0f172a; color: var(--muted); }
+    .btn-close {
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.5rem;
+      padding: 4px 10px;
+    }
+    .btn-close:hover { color: var(--text); }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .modal-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    input {
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+
+    .summary-box {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed #334155;
+      font-size: 0.88rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+
+    .totals {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px solid var(--border);
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
       background: var(--success);
       color: #052e16;
-      padding: 12px 20px;
+      padding: 10px 20px;
       border-radius: 8px;
       font-weight: 700;
+      font-size: 0.9rem;
       box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s;
+      z-index: 200;
     }
-
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>Calculadora de Custos e Lucro</h1>
-  <p class="subtitle">Preencha apenas onde houve gasto. Ao copiar para o Excel, o Total (Coluna T) e o Lucro (Coluna V) vão com fórmulas ativas.</p>
+  <!-- Topo da Tela Principal -->
+  <div class="header">
+    <div>
+      <h1>Meus Carros</h1>
+      <p class="subtitle">Controle de custos, lucro presumido e exportação com fórmulas para o Excel.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline" onclick="copiarCabecalhoExcel()">📑 Copiar Cabeçalho Excel</button>
+      <button class="btn-success" onclick="baixarCSV()">📥 Baixar Planilha (.CSV)</button>
+      <button class="btn-primary" onclick="abrirModalNovo()">+ Novo Carro</button>
+    </div>
+  </div>
 
-  <div class="grid">
-    <!-- Formulário -->
-    <div class="card">
-      <h2>1. Dados do Veículo</h2>
+  <!-- Lista Principal de Carros Salvos -->
+  <div class="card">
+    <div class="card-title-row">
+      <h2>Carros Salvos (<span id="contadorCarros">0</span>)</h2>
+    </div>
+
+    <div id="emptyState" class="empty-state" style="display: none;">
+      <p>Nenhum carro salvo ainda.</p>
+      <button class="btn-primary" onclick="abrirModalNovo()">+ Adicionar Primeiro Carro</button>
+    </div>
+
+    <div class="table-wrapper" id="tableWrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Linha Excel</th>
+            <th>Carro / Placa</th>
+            <th>Preço Pago</th>
+            <th>Total Gasto</th>
+            <th>Venda</th>
+            <th>Lucro</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaHistorico"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Botão Flutuante de + -->
+<button class="fab" onclick="abrirModalNovo()" title="Adicionar novo carro">+</button>
+
+<!-- Modal (Formulário de Cadastro/Edição) -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitulo">Novo Carro</h2>
+      <button class="btn-close" onclick="fecharModal()" title="Fechar">&times;</button>
+    </div>
+
+    <div class="modal-grid">
       <div class="form-grid">
         <div class="field full-width">
           <label for="carro">Carro / Placa</label>
@@ -334,75 +440,36 @@
           <input type="number" id="imprevistos" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
         </div>
       </div>
-    </div>
 
-    <!-- Resumo e Ações -->
-    <div class="card">
-      <h2>2. Resumo e Exportação</h2>
-
-      <div class="excel-line-box">
-        <label for="linhaExcel">Linha de destino no Excel (Coluna A):</label>
-        <input type="number" id="linhaExcel" value="2" min="2" oninput="atualizarResumo()">
-      </div>
-
-      <div class="summary-box">
-        <div id="listaGastos">
-          <p style="color: var(--muted); font-size: 0.88rem;">Nenhum gasto preenchido ainda.</p>
-        </div>
-
-        <div class="totals">
-          <div class="total-line">
-            <span>Total Gasto:</span>
-            <span id="totalGastoDisplay">R$ 0,00</span>
+      <!-- Resumo e Ações dentro do Modal -->
+      <div>
+        <div class="summary-box">
+          <div id="listaGastos">
+            <p style="color: var(--muted); font-size: 0.85rem;">Nenhum gasto preenchido ainda.</p>
           </div>
-          <div class="total-line">
-            <span>Valor de Venda:</span>
-            <span id="valorVendaDisplay">R$ 0,00</span>
-          </div>
-          <div class="total-line">
-            <span>Lucro Presumido:</span>
-            <span id="lucroDisplay" class="profit-positive">R$ 0,00</span>
+          <div class="totals">
+            <div class="total-line">
+              <span>Total Gasto:</span>
+              <span id="totalGastoDisplay">R$ 0,00</span>
+            </div>
+            <div class="total-line">
+              <span>Valor de Venda:</span>
+              <span id="valorVendaDisplay">R$ 0,00</span>
+            </div>
+            <div class="total-line">
+              <span>Lucro Presumido:</span>
+              <span id="lucroDisplay" class="profit-positive">R$ 0,00</span>
+            </div>
           </div>
         </div>
 
-        <div class="formula-preview" id="previewFormulas">
-          Fórmulas na linha 2: Total =SOMA(B2:S2) | Lucro =U2-T2
+        <div class="btn-group">
+          <button class="btn-success" onclick="salvarNoHistorico()">💾 Salvar Carro</button>
+          <button class="btn-primary" onclick="copiarLinhaAtualExcel()">📋 Copiar Linha p/ Excel (=SOMA)</button>
+          <button class="btn-outline" onclick="copiarFichaLimpa()">📝 Copiar Ficha Limpa (Sem Zeros)</button>
+          <button class="btn-outline" onclick="fecharModal()">Cancelar</button>
         </div>
       </div>
-
-      <div class="btn-group">
-        <button class="btn-primary" onclick="copiarLinhaExcel()">📋 Copiar Linha com Fórmulas (=SOMA)</button>
-        <button class="btn-outline" onclick="copiarFichaLimpa()">📝 Copiar Ficha Limpa (Sem Zeros)</button>
-        <button class="btn-success" onclick="salvarNoHistorico()">💾 Salvar Carro na Lista Abaixo</button>
-        <button class="btn-outline" onclick="limparFormulario()">🧹 Limpar Campos</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Histórico Salvo -->
-  <div class="card history-section">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-      <h2>3. Carros Salvos no Navegador (<span id="contadorCarros">0</span>)</h2>
-      <div style="display: flex; gap: 8px;">
-        <button class="btn-success" onclick="baixarCSV()">📥 Baixar Planilha com Fórmulas (.CSV)</button>
-        <button class="btn-outline" onclick="copiarCabecalhoExcel()">📑 Copiar Cabeçalho Excel</button>
-      </div>
-    </div>
-
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Carro</th>
-            <th>Preço Pago</th>
-            <th>Total Gasto</th>
-            <th>Venda</th>
-            <th>Lucro</th>
-            <th>Ação</th>
-          </tr>
-        </thead>
-        <tbody id="tabelaHistorico"></tbody>
-      </table>
     </div>
   </div>
 </div>
@@ -431,18 +498,73 @@
     { id: 'imprevistos', nome: 'Imprevistos' }
   ];
 
+  let editIndex = null;
+
+  function obterHistorico() {
+    return JSON.parse(localStorage.getItem('carros_historico') || '[]');
+  }
+
+  function salvarHistoricoStorage(lista) {
+    localStorage.setItem('carros_historico', JSON.stringify(lista));
+  }
+
   function formatarMoeda(valor) {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    return (valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
   function formatarNumeroExcel(valor) {
-    return valor.toFixed(2).replace('.', ',');
+    return (valor || 0).toFixed(2).replace('.', ',');
+  }
+
+  function mostrarToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function abrirModalNovo() {
+    editIndex = null;
+    document.getElementById('modalTitulo').textContent = 'Novo Carro';
+    limparFormulario();
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function abrirModalEditar(index) {
+    const historico = obterHistorico();
+    const item = historico[index];
+    if (!item) return;
+
+    editIndex = index;
+    document.getElementById('modalTitulo').textContent = `Editar: ${item.carro}`;
+    document.getElementById('carro').value = item.carro || '';
+    document.getElementById('valorMercado').value = item.valorMercado || '';
+
+    categoriasCusto.forEach(cat => {
+      const val = item.custos && item.custos[cat.id] ? item.custos[cat.id] : '';
+      document.getElementById(cat.id).value = val;
+    });
+
+    atualizarResumo();
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function fecharModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function limparFormulario() {
+    document.getElementById('carro').value = '';
+    document.getElementById('valorMercado').value = '';
+    categoriasCusto.forEach(cat => {
+      document.getElementById(cat.id).value = '';
+    });
+    atualizarResumo();
   }
 
   function lerDadosAtuais() {
     const carro = document.getElementById('carro').value.trim() || 'Sem Nome';
     const valorMercado = parseFloat(document.getElementById('valorMercado').value) || 0;
-    const linha = parseInt(document.getElementById('linhaExcel').value) || 2;
     const custos = {};
     let totalGasto = 0;
 
@@ -453,8 +575,7 @@
     });
 
     const lucro = valorMercado - totalGasto;
-
-    return { carro, custos, totalGasto, valorMercado, lucro, linha };
+    return { carro, custos, totalGasto, valorMercado, lucro };
   }
 
   function atualizarResumo() {
@@ -475,7 +596,7 @@
     });
 
     if (!temItem) {
-      lista.innerHTML = '<p style="color: var(--muted); font-size: 0.88rem;">Nenhum gasto preenchido ainda.</p>';
+      lista.innerHTML = '<p style="color: var(--muted); font-size: 0.85rem;">Nenhum gasto preenchido ainda.</p>';
     }
 
     document.getElementById('totalGastoDisplay').textContent = formatarMoeda(dados.totalGasto);
@@ -484,35 +605,59 @@
     const lucroEl = document.getElementById('lucroDisplay');
     lucroEl.textContent = formatarMoeda(dados.lucro);
     lucroEl.className = dados.lucro >= 0 ? 'profit-positive' : 'profit-negative';
-
-    document.getElementById('previewFormulas').textContent = 
-      `Fórmulas na linha ${dados.linha}: Total =SOMA(B${dados.linha}:S${dados.linha}) | Lucro =U${dados.linha}-T${dados.linha}`;
   }
 
-  function mostrarToast(msg) {
-    const toast = document.getElementById('toast');
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2500);
-  }
-
-  // Copia em formato de linha separada por TAB (\t) com FÓRMULAS reais do Excel
-  function copiarLinhaExcel() {
+  function salvarNoHistorico() {
     const d = lerDadosAtuais();
-    const L = d.linha;
+    const historico = obterHistorico();
 
+    if (editIndex !== null) {
+      historico[editIndex] = d;
+      mostrarToast('Carro atualizado!');
+    } else {
+      historico.push(d);
+      mostrarToast('Carro salvo!');
+    }
+
+    salvarHistoricoStorage(historico);
+    renderizarHistorico();
+    fecharModal();
+  }
+
+  function removerDoHistorico(index) {
+    if (!confirm('Tem certeza que deseja excluir este carro?')) return;
+    const historico = obterHistorico();
+    historico.splice(index, 1);
+    salvarHistoricoStorage(historico);
+    renderizarHistorico();
+  }
+
+  function gerarTextoLinhaExcel(d, linhaExcel) {
     const colunas = [
-      d.carro, // Coluna A
-      ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos[cat.id])), // Colunas B até S
-      `=SOMA(B${L}:S${L})`, // Coluna T (Total Gasto)
-      formatarNumeroExcel(d.valorMercado), // Coluna U (Valor de Mercado)
-      `=U${L}-T${L}` // Coluna V (Lucro Presumido)
+      d.carro,
+      ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos ? d.custos[cat.id] : 0)),
+      `=SOMA(B${linhaExcel}:S${linhaExcel})`,
+      formatarNumeroExcel(d.valorMercado),
+      `=U${linhaExcel}-T${linhaExcel}`
     ];
+    return colunas.join('\t');
+  }
 
-    navigator.clipboard.writeText(colunas.join('\t')).then(() => {
-      mostrarToast(`Linha ${L} copiada com fórmulas! Cole na célula A${L} do Excel.`);
-      document.getElementById('linhaExcel').value = L + 1;
-      atualizarResumo();
+  function copiarLinhaSalva(index) {
+    const historico = obterHistorico();
+    const item = historico[index];
+    const L = index + 2;
+    navigator.clipboard.writeText(gerarTextoLinhaExcel(item, L)).then(() => {
+      mostrarToast(`Linha ${L} copiada! Cole na célula A${L} do Excel.`);
+    });
+  }
+
+  function copiarLinhaAtualExcel() {
+    const d = lerDadosAtuais();
+    const historico = obterHistorico();
+    const L = editIndex !== null ? editIndex + 2 : historico.length + 2;
+    navigator.clipboard.writeText(gerarTextoLinhaExcel(d, L)).then(() => {
+      mostrarToast(`Linha ${L} copiada com fórmulas (=SOMA)!`);
     });
   }
 
@@ -524,7 +669,6 @@
       'Valor de Mercado',
       'Lucro Presumido'
     ];
-
     navigator.clipboard.writeText(cabecalho.join('\t')).then(() => {
       mostrarToast('Cabeçalho copiado! Cole na célula A1 do Excel.');
     });
@@ -533,13 +677,11 @@
   function copiarFichaLimpa() {
     const d = lerDadosAtuais();
     let texto = `*${d.carro.toUpperCase()}*\n`;
-
     categoriasCusto.forEach(cat => {
       if (d.custos[cat.id] > 0) {
         texto += `${cat.nome}: ${formatarMoeda(d.custos[cat.id])}\n`;
       }
     });
-
     texto += `------------------\n`;
     texto += `Total Gasto: ${formatarMoeda(d.totalGasto)}\n`;
     texto += `Valor de Venda: ${formatarMoeda(d.valorMercado)}\n`;
@@ -550,45 +692,8 @@
     });
   }
 
-  function salvarNoHistorico() {
-    const d = lerDadosAtuais();
-    const historico = JSON.parse(localStorage.getItem('carros_historico') || '[]');
-    historico.push(d);
-    localStorage.setItem('carros_historico', JSON.stringify(historico));
-    renderizarHistorico();
-    mostrarToast('Carro salvo na lista!');
-  }
-
-  function removerDoHistorico(index) {
-    const historico = JSON.parse(localStorage.getItem('carros_historico') || '[]');
-    historico.splice(index, 1);
-    localStorage.setItem('carros_historico', JSON.stringify(historico));
-    renderizarHistorico();
-  }
-
-  function renderizarHistorico() {
-    const historico = JSON.parse(localStorage.getItem('carros_historico') || '[]');
-    const tbody = document.getElementById('tabelaHistorico');
-    document.getElementById('contadorCarros').textContent = historico.length;
-    tbody.innerHTML = '';
-
-    historico.forEach((item, index) => {
-      const tr = document.createElement('tr');
-      const classeLucro = item.lucro >= 0 ? 'profit-positive' : 'profit-negative';
-      tr.innerHTML = `
-        <td><strong>${item.carro}</strong></td>
-        <td>${formatarMoeda(item.custos.precoPago || 0)}</td>
-        <td>${formatarMoeda(item.totalGasto || 0)}</td>
-        <td>${formatarMoeda(item.valorMercado || 0)}</td>
-        <td class="${classeLucro}"><strong>${formatarMoeda(item.lucro || 0)}</strong></td>
-        <td><button class="btn-danger" onclick="removerDoHistorico(${index})">Excluir</button></td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
   function baixarCSV() {
-    const historico = JSON.parse(localStorage.getItem('carros_historico') || '[]');
+    const historico = obterHistorico();
     if (historico.length === 0) {
       mostrarToast('Salve pelo menos um carro antes de baixar.');
       return;
@@ -606,9 +711,9 @@
       const L = idx + 2;
       return [
         `"${d.carro}"`,
-        ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos[cat.id] || 0)),
+        ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos ? d.custos[cat.id] : 0)),
         `=SOMA(B${L}:S${L})`,
-        formatarNumeroExcel(d.valorMercado || 0),
+        formatarNumeroExcel(d.valorMercado),
         `=U${L}-T${L}`
       ].join(';');
     });
@@ -624,14 +729,49 @@
     URL.revokeObjectURL(url);
   }
 
-  function limparFormulario() {
-    document.getElementById('carro').value = '';
-    document.getElementById('valorMercado').value = '';
-    categoriasCusto.forEach(cat => {
-      document.getElementById(cat.id).value = '';
+  function renderizarHistorico() {
+    const historico = obterHistorico();
+    const tbody = document.getElementById('tabelaHistorico');
+    const emptyState = document.getElementById('emptyState');
+    const tableWrapper = document.getElementById('tableWrapper');
+
+    document.getElementById('contadorCarros').textContent = historico.length;
+    tbody.innerHTML = '';
+
+    if (historico.length === 0) {
+      emptyState.style.display = 'block';
+      tableWrapper.style.display = 'none';
+      return;
+    }
+
+    emptyState.style.display = 'none';
+    tableWrapper.style.display = 'block';
+
+    historico.forEach((item, index) => {
+      const L = index + 2;
+      const tr = document.createElement('tr');
+      const classeLucro = item.lucro >= 0 ? 'profit-positive' : 'profit-negative';
+      tr.innerHTML = `
+        <td><strong>A${L}</strong></td>
+        <td><strong>${item.carro}</strong></td>
+        <td>${formatarMoeda(item.custos ? item.custos.precoPago : 0)}</td>
+        <td>${formatarMoeda(item.totalGasto)}</td>
+        <td>${formatarMoeda(item.valorMercado)}</td>
+        <td class="${classeLucro}">${formatarMoeda(item.lucro)}</td>
+        <td style="display: flex; gap: 6px;">
+          <button class="btn-primary btn-sm" onclick="copiarLinhaSalva(${index})">📋 Excel</button>
+          <button class="btn-outline btn-sm" onclick="abrirModalEditar(${index})">✏️ Editar</button>
+          <button class="btn-danger btn-sm" onclick="removerDoHistorico(${index})">🗑️</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
     });
-    atualizarResumo();
   }
+
+  // Fecha o modal ao clicar fora dele
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modalOverlay') fecharModal();
+  });
 
   renderizarHistorico();
 </script>
