@@ -14,6 +14,7 @@
       --primary: #3b82f6;
       --primary-hover: #2563eb;
       --success: #10b981;
+      --warning: #f59e0b;
       --danger: #ef4444;
       --border: #475569;
     }
@@ -29,7 +30,7 @@
     }
 
     .container {
-      max-width: 1050px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
@@ -39,7 +40,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     h1 { font-size: 1.5rem; margin-bottom: 4px; }
@@ -49,6 +50,70 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    /* Abas de Navegação */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--input); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Cards de Resumo (Panorama) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
     .card {
@@ -71,25 +136,30 @@
 
     .card h2 { font-size: 1.1rem; }
 
+    .filters-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
     .search-box {
       position: relative;
-      flex: 1;
-      max-width: 340px;
       min-width: 220px;
     }
 
-    .search-box input {
-      width: 100%;
-      padding: 8px 34px 8px 12px;
+    .search-box input, select {
+      padding: 8px 12px;
       background: #0f172a;
       border: 1px solid var(--border);
       border-radius: 8px;
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
     }
 
-    .search-box input:focus { border-color: var(--primary); }
+    .search-box input { width: 100%; padding-right: 32px; }
+    .search-box input:focus, select:focus { border-color: var(--primary); }
 
     .clear-search {
       position: absolute;
@@ -110,12 +180,12 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       white-space: nowrap;
     }
 
     th, td {
-      padding: 12px;
+      padding: 11px 12px;
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
@@ -136,12 +206,21 @@
       text-decoration-color: var(--primary);
     }
 
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-stock { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .badge-sold { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
     .empty-state {
       text-align: center;
       padding: 40px 20px;
       color: var(--muted);
     }
-
     .empty-state p { margin-bottom: 14px; }
 
     .profit-positive { color: var(--success); font-weight: 700; }
@@ -152,7 +231,7 @@
       border: none;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
       transition: 0.2s;
     }
@@ -162,6 +241,9 @@
 
     .btn-success { background: var(--success); color: #052e16; }
     .btn-success:hover { opacity: 0.9; }
+
+    .btn-warning { background: var(--warning); color: #451a03; }
+    .btn-warning:hover { opacity: 0.9; }
 
     .btn-outline {
       background: transparent;
@@ -199,7 +281,7 @@
     }
     .fab:hover { background: var(--primary-hover); transform: scale(1.05); }
 
-    /* Modal do Formulário */
+    /* Modais */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -223,6 +305,11 @@
       padding: 22px;
       margin: 20px 0;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-small {
+      max-width: 440px;
+      margin-top: 60px;
     }
 
     .modal-header {
@@ -333,55 +420,131 @@
 <body>
 
 <div class="container">
-  <!-- Topo da Tela Principal -->
+  <!-- Topo -->
   <div class="header">
     <div>
-      <h1>Meus Carros</h1>
-      <p class="subtitle">Controle de custos, lucro presumido e exportação com fórmulas para o Excel.</p>
+      <h1>Controle de Veículos</h1>
+      <p class="subtitle">Custos, vendas, panorama de 30 dias e exportação com fórmulas para o Excel.</p>
     </div>
     <div class="header-actions">
-      <button class="btn-outline" onclick="copiarCabecalhoExcel()">📑 Copiar Cabeçalho Excel</button>
-      <button class="btn-success" onclick="baixarCSV()">📥 Baixar Planilha (.CSV)</button>
+      <button class="btn-outline" onclick="exportarBackupJSON()" title="Baixar backup para mandar no WhatsApp">📤 Exportar Backup</button>
+      <button class="btn-outline" onclick="document.getElementById('inputImportarJSON').click()" title="Carregar backup recebido">📥 Importar Backup</button>
+      <input type="file" id="inputImportarJSON" accept=".json" style="display:none" onchange="importarBackupJSON(event)">
+      <button class="btn-outline" onclick="copiarCabecalhoExcel()">📑 Cabeçalho Excel</button>
+      <button class="btn-success" onclick="baixarCSV()">📊 Baixar (.CSV)</button>
       <button class="btn-primary" onclick="abrirModalNovo()">+ Novo Carro</button>
     </div>
   </div>
 
-  <!-- Lista Principal de Carros Salvos -->
-  <div class="card">
-    <div class="card-toolbar">
-      <h2>Carros Salvos (<span id="contadorCarros">0</span>)</h2>
+  <!-- Abas -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabLista" onclick="trocarAba('lista')">🚗 Meus Carros</button>
+    <button class="tab-btn" id="tabPanorama" onclick="trocarAba('panorama')">📈 Panorama (Últimos 30 Dias)</button>
+  </div>
 
-      <div class="search-box">
-        <input
-          type="text"
-          id="campoBusca"
-          placeholder="Buscar carro, modelo ou placa..."
-          oninput="renderizarHistorico()"
-        >
-        <button class="clear-search" id="btnLimparBusca" onclick="limparBusca()" title="Limpar busca">&times;</button>
+  <!-- ABA 1: LISTA DE CARROS -->
+  <div class="view-section active" id="viewLista">
+    <div class="card">
+      <div class="card-toolbar">
+        <h2>Carros Cadastrados (<span id="contadorCarros">0</span>)</h2>
+
+        <div class="filters-group">
+          <select id="filtroStatus" onchange="renderizarHistorico()">
+            <option value="todos">Todos os status</option>
+            <option value="estoque">Em Estoque</option>
+            <option value="vendido">Vendidos</option>
+          </select>
+
+          <div class="search-box">
+            <input
+              type="text"
+              id="campoBusca"
+              placeholder="Buscar carro, modelo ou placa..."
+              oninput="renderizarHistorico()"
+            >
+            <button class="clear-search" id="btnLimparBusca" onclick="limparBusca()" title="Limpar busca">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <p id="emptyMessage">Nenhum carro salvo ainda.</p>
+        <button class="btn-primary" id="btnEmptyAction" onclick="abrirModalNovo()">+ Adicionar Primeiro Carro</button>
+      </div>
+
+      <div class="table-wrapper" id="tableWrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Linha</th>
+              <th>Status</th>
+              <th>Carro / Placa</th>
+              <th>Total Gasto</th>
+              <th>Venda / Mercado</th>
+              <th>Lucro</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaHistorico"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 2: PANORAMA DOS ÚLTIMOS 30 DIAS -->
+  <div class="view-section" id="viewPanorama">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Carros Vendidos (30d)</div>
+        <div class="stat-value" id="statQtdVendidos">0</div>
+        <div class="stat-sub" id="statQtdEstoque">0 carros em estoque atualmente</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Faturamento (30d)</div>
+        <div class="stat-value" id="statFaturamento">R$ 0,00</div>
+        <div class="stat-sub" id="statTicketMedio">Ticket médio: R$ 0,00</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Custo dos Vendidos (30d)</div>
+        <div class="stat-value" id="statCustosVendidos">R$ 0,00</div>
+        <div class="stat-sub">Soma de compra + despesas</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Lucro Líquido (30d)</div>
+        <div class="stat-value profit-positive" id="statLucroReal">R$ 0,00</div>
+        <div class="stat-sub" id="statMargem">Margem média: 0,0%</div>
       </div>
     </div>
 
-    <div id="emptyState" class="empty-state" style="display: none;">
-      <p id="emptyMessage">Nenhum carro salvo ainda.</p>
-      <button class="btn-primary" id="btnEmptyAction" onclick="abrirModalNovo()">+ Adicionar Primeiro Carro</button>
-    </div>
+    <div class="card">
+      <div class="card-toolbar">
+        <h2>Vendas Concluídas nos Últimos 30 Dias</h2>
+      </div>
 
-    <div class="table-wrapper" id="tableWrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Linha Excel</th>
-            <th>Carro / Placa</th>
-            <th>Preço Pago</th>
-            <th>Total Gasto</th>
-            <th>Venda</th>
-            <th>Lucro</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-        <tbody id="tabelaHistorico"></tbody>
-      </table>
+      <div id="emptyVendas" class="empty-state" style="display: none;">
+        <p>Nenhuma venda registrada nos últimos 30 dias.</p>
+        <p style="font-size: 0.85rem;">Na aba <strong>Meus Carros</strong>, clique em <strong>💰 Vender</strong> em um carro para registrar a venda.</p>
+      </div>
+
+      <div class="table-wrapper" id="vendasTableWrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Data da Venda</th>
+              <th>Carro / Placa</th>
+              <th>Total Gasto</th>
+              <th>Valor Vendido</th>
+              <th>Lucro Real</th>
+              <th>Margem</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaVendas30d"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -389,7 +552,7 @@
 <!-- Botão Flutuante de + -->
 <button class="fab" onclick="abrirModalNovo()" title="Adicionar novo carro">+</button>
 
-<!-- Modal (Formulário de Cadastro/Edição) -->
+<!-- Modal: Cadastrar / Editar Carro -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <div class="modal-header">
@@ -500,7 +663,6 @@
         </div>
       </div>
 
-      <!-- Resumo e Ações dentro do Modal -->
       <div>
         <div class="summary-box">
           <div id="listaGastos">
@@ -516,20 +678,58 @@
               <span id="valorVendaDisplay">R$ 0,00</span>
             </div>
             <div class="total-line">
-              <span>Lucro Presumido:</span>
+              <span>Lucro:</span>
               <span id="lucroDisplay" class="profit-positive">R$ 0,00</span>
             </div>
           </div>
         </div>
 
         <div class="btn-group">
-          <button class="btn-success" onclick="salvarNoHistorico()">💾 Salvar Alterações</button>
+          <button class="btn-success" onclick="salvarNoHistorico()">💾 Salvar Carro</button>
           <button class="btn-primary" onclick="copiarLinhaAtualExcel()">📋 Copiar Linha p/ Excel (=SOMA)</button>
           <button class="btn-outline" onclick="copiarFichaLimpa()">📝 Copiar Ficha Limpa (Sem Zeros)</button>
           <button class="btn-danger" id="btnExcluirModal" style="display: none;" onclick="excluirDoModal()">🗑️ Excluir Este Carro</button>
           <button class="btn-outline" onclick="fecharModal()">Cancelar</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Registrar Venda -->
+<div class="modal-overlay" id="modalVendaOverlay">
+  <div class="modal modal-small">
+    <div class="modal-header">
+      <h2>Registrar Venda</h2>
+      <button class="btn-close" onclick="fecharModalVenda()" title="Fechar">&times;</button>
+    </div>
+
+    <p id="vendaNomeCarro" style="font-weight: 700; margin-bottom: 12px; font-size: 1.05rem;"></p>
+
+    <div class="field" style="margin-bottom: 12px;">
+      <label for="vendaValorInput">Valor Real da Venda (R$)</label>
+      <input type="number" id="vendaValorInput" step="0.01" oninput="atualizarPreviewVenda()">
+    </div>
+
+    <div class="field" style="margin-bottom: 14px;">
+      <label for="vendaDataInput">Data da Venda</label>
+      <input type="date" id="vendaDataInput">
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-row">
+        <span>Total Gasto no Carro</span>
+        <span id="vendaCustoPreview">R$ 0,00</span>
+      </div>
+      <div class="total-line" style="margin-top: 8px;">
+        <span>Lucro Real:</span>
+        <span id="vendaLucroPreview" class="profit-positive">R$ 0,00</span>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-success" onclick="confirmarVenda()">✅ Confirmar Venda</button>
+      <button class="btn-outline" onclick="fecharModalVenda()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -559,6 +759,7 @@
   ];
 
   let editIndex = null;
+  let vendaIndex = null;
 
   function obterHistorico() {
     return JSON.parse(localStorage.getItem('carros_historico') || '[]');
@@ -576,11 +777,38 @@
     return (valor || 0).toFixed(2).replace('.', ',');
   }
 
+  function dataHojeISO() {
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoje.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  function formatarDataBR(iso) {
+    if (!iso) return '-';
+    const [ano, mes, dia] = iso.split('-');
+    return `${dia}/${mes}/${ano}`;
+  }
+
   function mostrarToast(msg) {
     const toast = document.getElementById('toast');
     toast.textContent = msg;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function trocarAba(aba) {
+    document.getElementById('tabLista').classList.toggle('active', aba === 'lista');
+    document.getElementById('tabPanorama').classList.toggle('active', aba === 'panorama');
+    document.getElementById('viewLista').classList.toggle('active', aba === 'lista');
+    document.getElementById('viewPanorama').classList.toggle('active', aba === 'panorama');
+
+    if (aba === 'panorama') {
+      renderizarPanorama();
+    } else {
+      renderizarHistorico();
+    }
   }
 
   function limparBusca() {
@@ -680,15 +908,27 @@
     const historico = obterHistorico();
 
     if (editIndex !== null) {
-      historico[editIndex] = d;
+      const antigo = historico[editIndex];
+      historico[editIndex] = {
+        ...antigo,
+        ...d,
+        // Preserva status de vendido se já estava vendido
+        vendido: antigo.vendido || false,
+        dataVenda: antigo.dataVenda || null
+      };
       mostrarToast('Alterações salvas!');
     } else {
-      historico.push(d);
+      historico.push({
+        ...d,
+        vendido: false,
+        dataVenda: null
+      });
       mostrarToast('Carro salvo!');
     }
 
     salvarHistoricoStorage(historico);
     renderizarHistorico();
+    renderizarPanorama();
     fecharModal();
   }
 
@@ -704,9 +944,188 @@
     historico.splice(index, 1);
     salvarHistoricoStorage(historico);
     renderizarHistorico();
+    renderizarPanorama();
     mostrarToast('Carro excluído.');
   }
 
+  // ===== FUNÇÕES DE VENDA =====
+  function abrirModalVenda(index) {
+    const historico = obterHistorico();
+    const item = historico[index];
+    if (!item) return;
+
+    vendaIndex = index;
+    document.getElementById('vendaNomeCarro').textContent = item.carro;
+    document.getElementById('vendaValorInput').value = item.valorMercado || 0;
+    document.getElementById('vendaDataInput').value = item.dataVenda || dataHojeISO();
+    document.getElementById('vendaCustoPreview').textContent = formatarMoeda(item.totalGasto);
+    atualizarPreviewVenda();
+    document.getElementById('modalVendaOverlay').classList.add('open');
+  }
+
+  function fecharModalVenda() {
+    document.getElementById('modalVendaOverlay').classList.remove('open');
+    vendaIndex = null;
+  }
+
+  function atualizarPreviewVenda() {
+    if (vendaIndex === null) return;
+    const item = obterHistorico()[vendaIndex];
+    const valorVenda = parseFloat(document.getElementById('vendaValorInput').value) || 0;
+    const lucroReal = valorVenda - (item.totalGasto || 0);
+    const el = document.getElementById('vendaLucroPreview');
+    el.textContent = formatarMoeda(lucroReal);
+    el.className = lucroReal >= 0 ? 'profit-positive' : 'profit-negative';
+  }
+
+  function confirmarVenda() {
+    if (vendaIndex === null) return;
+    const historico = obterHistorico();
+    const item = historico[vendaIndex];
+    const valorVenda = parseFloat(document.getElementById('vendaValorInput').value) || 0;
+    const dataVenda = document.getElementById('vendaDataInput').value || dataHojeISO();
+
+    item.vendido = true;
+    item.valorMercado = valorVenda;
+    item.dataVenda = dataVenda;
+    item.lucro = valorVenda - (item.totalGasto || 0);
+
+    salvarHistoricoStorage(historico);
+    renderizarHistorico();
+    renderizarPanorama();
+    fecharModalVenda();
+    mostrarToast('Venda registrada com sucesso!');
+  }
+
+  function desfazerVenda(index) {
+    if (!confirm('Marcar este carro novamente como Em Estoque?')) return;
+    const historico = obterHistorico();
+    historico[index].vendido = false;
+    historico[index].dataVenda = null;
+    salvarHistoricoStorage(historico);
+    renderizarHistorico();
+    renderizarPanorama();
+    mostrarToast('Carro voltou para Em Estoque.');
+  }
+
+  // ===== PANORAMA 30 DIAS =====
+  function renderizarPanorama() {
+    const historico = obterHistorico();
+    const agora = new Date();
+    agora.setHours(23, 59, 59, 999);
+    const limite30d = new Date();
+    limite30d.setDate(limite30d.getDate() - 30);
+    limite30d.setHours(0, 0, 0, 0);
+
+    const emEstoque = historico.filter(c => !c.vendido).length;
+
+    const vendidos30d = historico
+      .map((item, originalIndex) => ({ item, originalIndex }))
+      .filter(({ item }) => {
+        if (!item.vendido || !item.dataVenda) return false;
+        const dataItem = new Date(item.dataVenda + 'T12:00:00');
+        return dataItem >= limite30d && dataItem <= agora;
+      })
+      .sort((a, b) => b.item.dataVenda.localeCompare(a.item.dataVenda));
+
+    let faturamento = 0;
+    let custos = 0;
+    let lucroTotal = 0;
+
+    vendidos30d.forEach(({ item }) => {
+      faturamento += item.valorMercado || 0;
+      custos += item.totalGasto || 0;
+      lucroTotal += item.lucro || 0;
+    });
+
+    const qtd = vendidos30d.length;
+    const ticketMedio = qtd > 0 ? faturamento / qtd : 0;
+    const margemMedia = faturamento > 0 ? (lucroTotal / faturamento) * 100 : 0;
+
+    document.getElementById('statQtdVendidos').textContent = qtd;
+    document.getElementById('statQtdEstoque').textContent = `${emEstoque} carro(s) em estoque atualmente`;
+    document.getElementById('statFaturamento').textContent = formatarMoeda(faturamento);
+    document.getElementById('statTicketMedio').textContent = `Ticket médio: ${formatarMoeda(ticketMedio)}`;
+    document.getElementById('statCustosVendidos').textContent = formatarMoeda(custos);
+
+    const lucroEl = document.getElementById('statLucroReal');
+    lucroEl.textContent = formatarMoeda(lucroTotal);
+    lucroEl.className = `stat-value ${lucroTotal >= 0 ? 'profit-positive' : 'profit-negative'}`;
+    document.getElementById('statMargem').textContent = `Margem média: ${margemMedia.toFixed(1).replace('.', ',')}%`;
+
+    const tbody = document.getElementById('tabelaVendas30d');
+    const emptyVendas = document.getElementById('emptyVendas');
+    const wrapper = document.getElementById('vendasTableWrapper');
+    tbody.innerHTML = '';
+
+    if (qtd === 0) {
+      emptyVendas.style.display = 'block';
+      wrapper.style.display = 'none';
+      return;
+    }
+
+    emptyVendas.style.display = 'none';
+    wrapper.style.display = 'block';
+
+    vendidos30d.forEach(({ item, originalIndex }) => {
+      const margem = item.valorMercado > 0 ? ((item.lucro / item.valorMercado) * 100) : 0;
+      const classeLucro = item.lucro >= 0 ? 'profit-positive' : 'profit-negative';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${formatarDataBR(item.dataVenda)}</td>
+        <td><span class="car-link" onclick="abrirModalEditar(${originalIndex})">${item.carro}</span></td>
+        <td>${formatarMoeda(item.totalGasto)}</td>
+        <td>${formatarMoeda(item.valorMercado)}</td>
+        <td class="${classeLucro}">${formatarMoeda(item.lucro)}</td>
+        <td>${margem.toFixed(1).replace('.', ',')}%</td>
+        <td>
+          <button class="btn-outline btn-sm" onclick="desfazerVenda(${originalIndex})">↩️ Reabrir</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ===== BACKUP JSON (WHATSAPP) =====
+  function exportarBackupJSON() {
+    const historico = obterHistorico();
+    if (historico.length === 0) {
+      mostrarToast('Nenhum carro para exportar.');
+      return;
+    }
+    const blob = new Blob([JSON.stringify(historico, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_carros_${dataHojeISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    mostrarToast('Backup exportado! Envie o arquivo .json pelo WhatsApp.');
+  }
+
+  function importarBackupJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const dados = JSON.parse(e.target.result);
+        if (!Array.isArray(dados)) throw new Error('Formato inválido');
+        if (confirm(`Importar ${dados.length} carro(s)? Isso substituirá a lista atual neste navegador.`)) {
+          salvarHistoricoStorage(dados);
+          renderizarHistorico();
+          renderizarPanorama();
+          mostrarToast('Backup importado com sucesso!');
+        }
+      } catch (err) {
+        alert('Arquivo de backup inválido.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  // ===== EXCEL E FICHA =====
   function gerarTextoLinhaExcel(d, linhaExcel) {
     const colunas = [
       d.carro,
@@ -760,7 +1179,7 @@
     texto += `------------------\n`;
     texto += `Total Gasto: ${formatarMoeda(d.totalGasto)}\n`;
     texto += `Valor de Venda: ${formatarMoeda(d.valorMercado)}\n`;
-    texto += `Lucro Presumido: ${formatarMoeda(d.lucro)}`;
+    texto += `Lucro: ${formatarMoeda(d.lucro)}`;
 
     navigator.clipboard.writeText(texto).then(() => {
       mostrarToast('Ficha limpa copiada (sem itens zerados)!');
@@ -779,7 +1198,9 @@
       ...categoriasCusto.map(cat => cat.nome),
       'Total Gasto',
       'Valor de Mercado',
-      'Lucro Presumido'
+      'Lucro Presumido',
+      'Status',
+      'Data Venda'
     ].join(';');
 
     const linhas = historico.map((d, idx) => {
@@ -789,7 +1210,9 @@
         ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos ? d.custos[cat.id] : 0)),
         `=SOMA(B${L}:S${L})`,
         formatarNumeroExcel(d.valorMercado),
-        `=U${L}-T${L}`
+        `=U${L}-T${L}`,
+        d.vendido ? 'Vendido' : 'Em Estoque',
+        d.dataVenda ? formatarDataBR(d.dataVenda) : ''
       ].join(';');
     });
 
@@ -807,6 +1230,7 @@
   function renderizarHistorico() {
     const historico = obterHistorico();
     const termo = document.getElementById('campoBusca').value.trim().toLowerCase();
+    const statusFiltro = document.getElementById('filtroStatus').value;
     const btnLimpar = document.getElementById('btnLimparBusca');
     btnLimpar.classList.toggle('visible', termo.length > 0);
 
@@ -819,6 +1243,8 @@
     const filtrados = historico
       .map((item, originalIndex) => ({ item, originalIndex }))
       .filter(({ item, originalIndex }) => {
+        if (statusFiltro === 'estoque' && item.vendido) return false;
+        if (statusFiltro === 'vendido' && !item.vendido) return false;
         if (!termo) return true;
         const linhaRef = `a${originalIndex + 2}`;
         const nomeCarro = (item.carro || '').toLowerCase();
@@ -826,7 +1252,7 @@
       });
 
     document.getElementById('contadorCarros').textContent =
-      termo ? `${filtrados.length} de ${historico.length}` : historico.length;
+      (termo || statusFiltro !== 'todos') ? `${filtrados.length} de ${historico.length}` : historico.length;
 
     tbody.innerHTML = '';
 
@@ -834,10 +1260,14 @@
       emptyState.style.display = 'block';
       tableWrapper.style.display = 'none';
 
-      if (termo) {
-        emptyMessage.textContent = `Nenhum carro encontrado para "${document.getElementById('campoBusca').value}".`;
-        btnEmptyAction.textContent = 'Limpar Busca';
-        btnEmptyAction.onclick = limparBusca;
+      if (termo || statusFiltro !== 'todos') {
+        emptyMessage.textContent = 'Nenhum carro encontrado com esses filtros.';
+        btnEmptyAction.textContent = 'Limpar Filtros';
+        btnEmptyAction.onclick = () => {
+          document.getElementById('campoBusca').value = '';
+          document.getElementById('filtroStatus').value = 'todos';
+          renderizarHistorico();
+        };
       } else {
         emptyMessage.textContent = 'Nenhum carro salvo ainda.';
         btnEmptyAction.textContent = '+ Adicionar Primeiro Carro';
@@ -853,17 +1283,26 @@
       const L = originalIndex + 2;
       const tr = document.createElement('tr');
       const classeLucro = item.lucro >= 0 ? 'profit-positive' : 'profit-negative';
+      const badge = item.vendido
+        ? `<span class="badge badge-sold">Vendido (${formatarDataBR(item.dataVenda)})</span>`
+        : `<span class="badge badge-stock">Em Estoque</span>`;
+
+      const botaoVenda = item.vendido
+        ? `<button class="btn-outline btn-sm" onclick="desfazerVenda(${originalIndex})" title="Voltar para estoque">↩️</button>`
+        : `<button class="btn-warning btn-sm" onclick="abrirModalVenda(${originalIndex})">💰 Vender</button>`;
+
       tr.innerHTML = `
         <td><strong>A${L}</strong></td>
+        <td>${badge}</td>
         <td><span class="car-link" onclick="abrirModalEditar(${originalIndex})" title="Clique para editar">${item.carro}</span></td>
-        <td>${formatarMoeda(item.custos ? item.custos.precoPago : 0)}</td>
         <td>${formatarMoeda(item.totalGasto)}</td>
         <td>${formatarMoeda(item.valorMercado)}</td>
         <td class="${classeLucro}">${formatarMoeda(item.lucro)}</td>
         <td style="display: flex; gap: 6px;">
-          <button class="btn-primary btn-sm" onclick="copiarLinhaSalva(${originalIndex})">📋 Excel</button>
-          <button class="btn-outline btn-sm" onclick="abrirModalEditar(${originalIndex})">✏️ Editar</button>
-          <button class="btn-danger btn-sm" onclick="removerDoHistorico(${originalIndex})">🗑️</button>
+          ${botaoVenda}
+          <button class="btn-primary btn-sm" onclick="copiarLinhaSalva(${originalIndex})" title="Copiar para o Excel">📋</button>
+          <button class="btn-outline btn-sm" onclick="abrirModalEditar(${originalIndex})" title="Editar">✏️</button>
+          <button class="btn-danger btn-sm" onclick="removerDoHistorico(${originalIndex})" title="Excluir">🗑️</button>
         </td>
       `;
       tbody.appendChild(tr);
@@ -874,7 +1313,12 @@
     if (e.target.id === 'modalOverlay') fecharModal();
   });
 
+  document.getElementById('modalVendaOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modalVendaOverlay') fecharModalVenda();
+  });
+
   renderizarHistorico();
+  renderizarPanorama();
 </script>
 
 </body>
