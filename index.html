@@ -24,7 +24,7 @@
       background-color: var(--bg);
       color: var(--text);
       padding: 20px;
-      padding-bottom: 90px;
+      padding-bottom: 95px;
       line-height: 1.5;
     }
 
@@ -58,16 +58,52 @@
       padding: 20px;
     }
 
-    .card-title-row {
+    .card-toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
     .card h2 { font-size: 1.1rem; }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 340px;
+      min-width: 220px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 34px 8px 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--primary); }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 1rem;
+      display: none;
+    }
+    .clear-search.visible { display: block; }
+    .clear-search:hover { color: var(--text); }
 
     .table-wrapper { overflow-x: auto; }
 
@@ -86,6 +122,19 @@
 
     th { background: #0f172a; color: var(--muted); font-weight: 600; }
     tr:last-child td { border-bottom: none; }
+
+    .car-link {
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      transition: 0.15s;
+    }
+    .car-link:hover {
+      color: var(--primary);
+      text-decoration-color: var(--primary);
+    }
 
     .empty-state {
       text-align: center;
@@ -299,13 +348,23 @@
 
   <!-- Lista Principal de Carros Salvos -->
   <div class="card">
-    <div class="card-title-row">
+    <div class="card-toolbar">
       <h2>Carros Salvos (<span id="contadorCarros">0</span>)</h2>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="campoBusca"
+          placeholder="Buscar carro, modelo ou placa..."
+          oninput="renderizarHistorico()"
+        >
+        <button class="clear-search" id="btnLimparBusca" onclick="limparBusca()" title="Limpar busca">&times;</button>
+      </div>
     </div>
 
     <div id="emptyState" class="empty-state" style="display: none;">
-      <p>Nenhum carro salvo ainda.</p>
-      <button class="btn-primary" onclick="abrirModalNovo()">+ Adicionar Primeiro Carro</button>
+      <p id="emptyMessage">Nenhum carro salvo ainda.</p>
+      <button class="btn-primary" id="btnEmptyAction" onclick="abrirModalNovo()">+ Adicionar Primeiro Carro</button>
     </div>
 
     <div class="table-wrapper" id="tableWrapper">
@@ -464,9 +523,10 @@
         </div>
 
         <div class="btn-group">
-          <button class="btn-success" onclick="salvarNoHistorico()">💾 Salvar Carro</button>
+          <button class="btn-success" onclick="salvarNoHistorico()">💾 Salvar Alterações</button>
           <button class="btn-primary" onclick="copiarLinhaAtualExcel()">📋 Copiar Linha p/ Excel (=SOMA)</button>
           <button class="btn-outline" onclick="copiarFichaLimpa()">📝 Copiar Ficha Limpa (Sem Zeros)</button>
+          <button class="btn-danger" id="btnExcluirModal" style="display: none;" onclick="excluirDoModal()">🗑️ Excluir Este Carro</button>
           <button class="btn-outline" onclick="fecharModal()">Cancelar</button>
         </div>
       </div>
@@ -523,9 +583,15 @@
     setTimeout(() => toast.classList.remove('show'), 2500);
   }
 
+  function limparBusca() {
+    document.getElementById('campoBusca').value = '';
+    renderizarHistorico();
+  }
+
   function abrirModalNovo() {
     editIndex = null;
     document.getElementById('modalTitulo').textContent = 'Novo Carro';
+    document.getElementById('btnExcluirModal').style.display = 'none';
     limparFormulario();
     document.getElementById('modalOverlay').classList.add('open');
   }
@@ -536,7 +602,8 @@
     if (!item) return;
 
     editIndex = index;
-    document.getElementById('modalTitulo').textContent = `Editar: ${item.carro}`;
+    document.getElementById('modalTitulo').textContent = `Editando: ${item.carro}`;
+    document.getElementById('btnExcluirModal').style.display = 'block';
     document.getElementById('carro').value = item.carro || '';
     document.getElementById('valorMercado').value = item.valorMercado || '';
 
@@ -551,6 +618,7 @@
 
   function fecharModal() {
     document.getElementById('modalOverlay').classList.remove('open');
+    editIndex = null;
   }
 
   function limparFormulario() {
@@ -613,7 +681,7 @@
 
     if (editIndex !== null) {
       historico[editIndex] = d;
-      mostrarToast('Carro atualizado!');
+      mostrarToast('Alterações salvas!');
     } else {
       historico.push(d);
       mostrarToast('Carro salvo!');
@@ -624,12 +692,19 @@
     fecharModal();
   }
 
+  function excluirDoModal() {
+    if (editIndex === null) return;
+    removerDoHistorico(editIndex);
+    fecharModal();
+  }
+
   function removerDoHistorico(index) {
     if (!confirm('Tem certeza que deseja excluir este carro?')) return;
     const historico = obterHistorico();
     historico.splice(index, 1);
     salvarHistoricoStorage(historico);
     renderizarHistorico();
+    mostrarToast('Carro excluído.');
   }
 
   function gerarTextoLinhaExcel(d, linhaExcel) {
@@ -731,44 +806,70 @@
 
   function renderizarHistorico() {
     const historico = obterHistorico();
+    const termo = document.getElementById('campoBusca').value.trim().toLowerCase();
+    const btnLimpar = document.getElementById('btnLimparBusca');
+    btnLimpar.classList.toggle('visible', termo.length > 0);
+
     const tbody = document.getElementById('tabelaHistorico');
     const emptyState = document.getElementById('emptyState');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const btnEmptyAction = document.getElementById('btnEmptyAction');
     const tableWrapper = document.getElementById('tableWrapper');
 
-    document.getElementById('contadorCarros').textContent = historico.length;
+    const filtrados = historico
+      .map((item, originalIndex) => ({ item, originalIndex }))
+      .filter(({ item, originalIndex }) => {
+        if (!termo) return true;
+        const linhaRef = `a${originalIndex + 2}`;
+        const nomeCarro = (item.carro || '').toLowerCase();
+        return nomeCarro.includes(termo) || linhaRef.includes(termo);
+      });
+
+    document.getElementById('contadorCarros').textContent =
+      termo ? `${filtrados.length} de ${historico.length}` : historico.length;
+
     tbody.innerHTML = '';
 
-    if (historico.length === 0) {
+    if (filtrados.length === 0) {
       emptyState.style.display = 'block';
       tableWrapper.style.display = 'none';
+
+      if (termo) {
+        emptyMessage.textContent = `Nenhum carro encontrado para "${document.getElementById('campoBusca').value}".`;
+        btnEmptyAction.textContent = 'Limpar Busca';
+        btnEmptyAction.onclick = limparBusca;
+      } else {
+        emptyMessage.textContent = 'Nenhum carro salvo ainda.';
+        btnEmptyAction.textContent = '+ Adicionar Primeiro Carro';
+        btnEmptyAction.onclick = abrirModalNovo;
+      }
       return;
     }
 
     emptyState.style.display = 'none';
     tableWrapper.style.display = 'block';
 
-    historico.forEach((item, index) => {
-      const L = index + 2;
+    filtrados.forEach(({ item, originalIndex }) => {
+      const L = originalIndex + 2;
       const tr = document.createElement('tr');
       const classeLucro = item.lucro >= 0 ? 'profit-positive' : 'profit-negative';
       tr.innerHTML = `
         <td><strong>A${L}</strong></td>
-        <td><strong>${item.carro}</strong></td>
+        <td><span class="car-link" onclick="abrirModalEditar(${originalIndex})" title="Clique para editar">${item.carro}</span></td>
         <td>${formatarMoeda(item.custos ? item.custos.precoPago : 0)}</td>
         <td>${formatarMoeda(item.totalGasto)}</td>
         <td>${formatarMoeda(item.valorMercado)}</td>
         <td class="${classeLucro}">${formatarMoeda(item.lucro)}</td>
         <td style="display: flex; gap: 6px;">
-          <button class="btn-primary btn-sm" onclick="copiarLinhaSalva(${index})">📋 Excel</button>
-          <button class="btn-outline btn-sm" onclick="abrirModalEditar(${index})">✏️ Editar</button>
-          <button class="btn-danger btn-sm" onclick="removerDoHistorico(${index})">🗑️</button>
+          <button class="btn-primary btn-sm" onclick="copiarLinhaSalva(${originalIndex})">📋 Excel</button>
+          <button class="btn-outline btn-sm" onclick="abrirModalEditar(${originalIndex})">✏️ Editar</button>
+          <button class="btn-danger btn-sm" onclick="removerDoHistorico(${originalIndex})">🗑️</button>
         </td>
       `;
       tbody.appendChild(tr);
     });
   }
 
-  // Fecha o modal ao clicar fora dele
   document.getElementById('modalOverlay').addEventListener('click', (e) => {
     if (e.target.id === 'modalOverlay') fecharModal();
   });
