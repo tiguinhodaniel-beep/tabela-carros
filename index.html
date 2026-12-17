@@ -28,7 +28,7 @@
     }
 
     .container {
-      max-width: 900px;
+      max-width: 1000px;
       margin: 0 auto;
     }
 
@@ -37,7 +37,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.2fr 0.8fr;
       gap: 20px;
     }
 
@@ -74,13 +74,36 @@
       background: var(--input);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
     }
 
     input:focus { border-color: var(--primary); }
+
+    .excel-line-box {
+      background: #0f172a;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .excel-line-box label {
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .excel-line-box input {
+      width: 80px;
+      text-align: center;
+      font-weight: bold;
+    }
 
     .summary-box {
       background: #0f172a;
@@ -93,9 +116,9 @@
     .summary-row {
       display: flex;
       justify-content: space-between;
-      padding: 6px 0;
+      padding: 5px 0;
       border-bottom: 1px dashed #334155;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     .summary-row:last-child { border-bottom: none; }
@@ -112,6 +135,16 @@
       font-weight: 700;
       font-size: 1.05rem;
       margin-bottom: 6px;
+    }
+
+    .formula-preview {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-family: monospace;
+      background: #1e293b;
+      padding: 6px 10px;
+      border-radius: 6px;
     }
 
     .profit-positive { color: var(--success); }
@@ -194,7 +227,7 @@
 
 <div class="container">
   <h1>Calculadora de Custos e Lucro</h1>
-  <p class="subtitle">Preencha os gastos do veículo. O que ficar vazio ou 0 é ignorado no resumo individual e alinhado para o Excel.</p>
+  <p class="subtitle">Preencha apenas onde houve gasto. Ao copiar para o Excel, o Total (Coluna T) e o Lucro (Coluna V) vão com fórmulas ativas.</p>
 
   <div class="grid">
     <!-- Formulário -->
@@ -256,19 +289,65 @@
           <input type="number" id="transferencia" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
         </div>
 
-        <div class="field full-width">
+        <div class="field">
           <label for="vendedor">Vendedor / Comissão (R$)</label>
           <input type="number" id="vendedor" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="pintura">Pintura (R$)</label>
+          <input type="number" id="pintura" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="polimento">Polimento (R$)</label>
+          <input type="number" id="polimento" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="gasolina">Gasolina (R$)</label>
+          <input type="number" id="gasolina" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="documentacao">Documentação (R$)</label>
+          <input type="number" id="documentacao" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="borracharia">Borracharia (R$)</label>
+          <input type="number" id="borracharia" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="eletricaBateria">Elétrica / Bateria (R$)</label>
+          <input type="number" id="eletricaBateria" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field">
+          <label for="arCondicionado">Ar-Condicionado (R$)</label>
+          <input type="number" id="arCondicionado" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
+        </div>
+
+        <div class="field full-width">
+          <label for="imprevistos">Imprevistos (R$)</label>
+          <input type="number" id="imprevistos" step="0.01" placeholder="0,00" oninput="atualizarResumo()">
         </div>
       </div>
     </div>
 
     <!-- Resumo e Ações -->
     <div class="card">
-      <h2>2. Resumo (Itens Zerados Ocultos)</h2>
+      <h2>2. Resumo e Exportação</h2>
+
+      <div class="excel-line-box">
+        <label for="linhaExcel">Linha de destino no Excel (Coluna A):</label>
+        <input type="number" id="linhaExcel" value="2" min="2" oninput="atualizarResumo()">
+      </div>
+
       <div class="summary-box">
         <div id="listaGastos">
-          <p style="color: var(--muted); font-size: 0.88rem;">Nenhum valor preenchido ainda.</p>
+          <p style="color: var(--muted); font-size: 0.88rem;">Nenhum gasto preenchido ainda.</p>
         </div>
 
         <div class="totals">
@@ -285,10 +364,14 @@
             <span id="lucroDisplay" class="profit-positive">R$ 0,00</span>
           </div>
         </div>
+
+        <div class="formula-preview" id="previewFormulas">
+          Fórmulas na linha 2: Total =SOMA(B2:S2) | Lucro =U2-T2
+        </div>
       </div>
 
       <div class="btn-group">
-        <button class="btn-primary" onclick="copiarLinhaExcel()">📋 Copiar Linha para o Excel (Ctrl+V)</button>
+        <button class="btn-primary" onclick="copiarLinhaExcel()">📋 Copiar Linha com Fórmulas (=SOMA)</button>
         <button class="btn-outline" onclick="copiarFichaLimpa()">📝 Copiar Ficha Limpa (Sem Zeros)</button>
         <button class="btn-success" onclick="salvarNoHistorico()">💾 Salvar Carro na Lista Abaixo</button>
         <button class="btn-outline" onclick="limparFormulario()">🧹 Limpar Campos</button>
@@ -301,7 +384,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <h2>3. Carros Salvos no Navegador (<span id="contadorCarros">0</span>)</h2>
       <div style="display: flex; gap: 8px;">
-        <button class="btn-success" onclick="baixarCSV()">📥 Baixar Planilha Completa (.CSV)</button>
+        <button class="btn-success" onclick="baixarCSV()">📥 Baixar Planilha com Fórmulas (.CSV)</button>
         <button class="btn-outline" onclick="copiarCabecalhoExcel()">📑 Copiar Cabeçalho Excel</button>
       </div>
     </div>
@@ -337,7 +420,15 @@
     { id: 'retifica', nome: 'Retífica' },
     { id: 'transporte', nome: 'Transporte' },
     { id: 'transferencia', nome: 'Transferência' },
-    { id: 'vendedor', nome: 'Vendedor' }
+    { id: 'vendedor', nome: 'Vendedor' },
+    { id: 'pintura', nome: 'Pintura' },
+    { id: 'polimento', nome: 'Polimento' },
+    { id: 'gasolina', nome: 'Gasolina' },
+    { id: 'documentacao', nome: 'Documentação' },
+    { id: 'borracharia', nome: 'Borracharia' },
+    { id: 'eletricaBateria', nome: 'Elétrica / Bateria' },
+    { id: 'arCondicionado', nome: 'Ar-Condicionado' },
+    { id: 'imprevistos', nome: 'Imprevistos' }
   ];
 
   function formatarMoeda(valor) {
@@ -351,6 +442,7 @@
   function lerDadosAtuais() {
     const carro = document.getElementById('carro').value.trim() || 'Sem Nome';
     const valorMercado = parseFloat(document.getElementById('valorMercado').value) || 0;
+    const linha = parseInt(document.getElementById('linhaExcel').value) || 2;
     const custos = {};
     let totalGasto = 0;
 
@@ -362,7 +454,7 @@
 
     const lucro = valorMercado - totalGasto;
 
-    return { carro, custos, totalGasto, valorMercado, lucro };
+    return { carro, custos, totalGasto, valorMercado, lucro, linha };
   }
 
   function atualizarResumo() {
@@ -392,6 +484,9 @@
     const lucroEl = document.getElementById('lucroDisplay');
     lucroEl.textContent = formatarMoeda(dados.lucro);
     lucroEl.className = dados.lucro >= 0 ? 'profit-positive' : 'profit-negative';
+
+    document.getElementById('previewFormulas').textContent = 
+      `Fórmulas na linha ${dados.linha}: Total =SOMA(B${dados.linha}:S${dados.linha}) | Lucro =U${dados.linha}-T${dados.linha}`;
   }
 
   function mostrarToast(msg) {
@@ -401,23 +496,26 @@
     setTimeout(() => toast.classList.remove('show'), 2500);
   }
 
-  // Copia em formato de linha separada por TAB (\t) para colar direto nas colunas do Excel
+  // Copia em formato de linha separada por TAB (\t) com FÓRMULAS reais do Excel
   function copiarLinhaExcel() {
     const d = lerDadosAtuais();
+    const L = d.linha;
+
     const colunas = [
-      d.carro,
-      ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos[cat.id])),
-      formatarNumeroExcel(d.totalGasto),
-      formatarNumeroExcel(d.valorMercado),
-      formatarNumeroExcel(d.lucro)
+      d.carro, // Coluna A
+      ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos[cat.id])), // Colunas B até S
+      `=SOMA(B${L}:S${L})`, // Coluna T (Total Gasto)
+      formatarNumeroExcel(d.valorMercado), // Coluna U (Valor de Mercado)
+      `=U${L}-T${L}` // Coluna V (Lucro Presumido)
     ];
 
     navigator.clipboard.writeText(colunas.join('\t')).then(() => {
-      mostrarToast('Linha copiada! Cole no Excel com Ctrl+V.');
+      mostrarToast(`Linha ${L} copiada com fórmulas! Cole na célula A${L} do Excel.`);
+      document.getElementById('linhaExcel').value = L + 1;
+      atualizarResumo();
     });
   }
 
-  // Copia os nomes das colunas para você montar o cabeçalho na Linha 1 do Excel
   function copiarCabecalhoExcel() {
     const cabecalho = [
       'Carro',
@@ -428,11 +526,10 @@
     ];
 
     navigator.clipboard.writeText(cabecalho.join('\t')).then(() => {
-      mostrarToast('Cabeçalho copiado! Cole na linha 1 do Excel.');
+      mostrarToast('Cabeçalho copiado! Cole na célula A1 do Excel.');
     });
   }
 
-  // Copia um resumo em texto omitindo o que for R$ 0,00
   function copiarFichaLimpa() {
     const d = lerDadosAtuais();
     let texto = `*${d.carro.toUpperCase()}*\n`;
@@ -480,10 +577,10 @@
       const classeLucro = item.lucro >= 0 ? 'profit-positive' : 'profit-negative';
       tr.innerHTML = `
         <td><strong>${item.carro}</strong></td>
-        <td>${formatarMoeda(item.custos.precoPago)}</td>
-        <td>${formatarMoeda(item.totalGasto)}</td>
-        <td>${formatarMoeda(item.valorMercado)}</td>
-        <td class="${classeLucro}"><strong>${formatarMoeda(item.lucro)}</strong></td>
+        <td>${formatarMoeda(item.custos.precoPago || 0)}</td>
+        <td>${formatarMoeda(item.totalGasto || 0)}</td>
+        <td>${formatarMoeda(item.valorMercado || 0)}</td>
+        <td class="${classeLucro}"><strong>${formatarMoeda(item.lucro || 0)}</strong></td>
         <td><button class="btn-danger" onclick="removerDoHistorico(${index})">Excluir</button></td>
       `;
       tbody.appendChild(tr);
@@ -505,17 +602,17 @@
       'Lucro Presumido'
     ].join(';');
 
-    const linhas = historico.map(d => {
+    const linhas = historico.map((d, idx) => {
+      const L = idx + 2;
       return [
         `"${d.carro}"`,
-        ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos[cat.id])),
-        formatarNumeroExcel(d.totalGasto),
-        formatarNumeroExcel(d.valorMercado),
-        formatarNumeroExcel(d.lucro)
+        ...categoriasCusto.map(cat => formatarNumeroExcel(d.custos[cat.id] || 0)),
+        `=SOMA(B${L}:S${L})`,
+        formatarNumeroExcel(d.valorMercado || 0),
+        `=U${L}-T${L}`
       ].join(';');
     });
 
-    // BOM (\uFEFF) garante que o Excel abra os acentos e R$ perfeitamente
     const csvContent = '\uFEFF' + [cabecalho, ...linhas].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -536,7 +633,6 @@
     atualizarResumo();
   }
 
-  // Carrega a lista salva ao abrir a página
   renderizarHistorico();
 </script>
 
